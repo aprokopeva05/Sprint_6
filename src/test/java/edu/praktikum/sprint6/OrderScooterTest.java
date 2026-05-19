@@ -7,8 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
@@ -24,7 +22,7 @@ public class OrderScooterTest {
     @BeforeEach
     public void setUp() {
         webDriver = new ChromeDriver();
-        webDriver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
+        webDriver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
         webDriver.manage().window().maximize();
     }
 
@@ -41,36 +39,17 @@ public class OrderScooterTest {
         );
     }
 
-    private void closeCookieBanner() throws InterruptedException {
-        Thread.sleep(500);
-        try {
-            webDriver.findElement(By.xpath("//button[text()='да все привыкли']")).click();
-            Thread.sleep(300);
-        } catch (Exception e) {
-            // Баннера нет
-        }
-    }
-
-    private void clickWithScroll(By locator) throws InterruptedException {
-        var element = webDriver.findElement(locator);
-        ((JavascriptExecutor) webDriver).executeScript("arguments[0].scrollIntoView(true);", element);
-        Thread.sleep(500);
-        ((JavascriptExecutor) webDriver).executeScript("arguments[0].click();", element);
-    }
-
     @ParameterizedTest
     @MethodSource("orderData")
     public void successOrderUsingTopButtonTest(
             String name, String lastName, String address, String metroStation, String phone,
-            String deliveryDate, String rentalPeriod, String color, String comment) throws InterruptedException {
+            String deliveryDate, String rentalPeriod, String color, String comment) {
 
         MainPage mainPage = new MainPage(webDriver);
         OrderPage orderPage = new OrderPage(webDriver);
 
-        mainPage.open();
-        closeCookieBanner();
-
-        clickWithScroll(By.xpath("//button[contains(@class, 'Button_Button') and text()='Заказать']"));
+        mainPage.open()
+                .clickTopOrderButton();
 
         orderPage.fillOrderForm(name, lastName, address, metroStation, phone)
                 .clickNextButton()
@@ -85,15 +64,13 @@ public class OrderScooterTest {
     @MethodSource("orderData")
     public void successOrderUsingBottomButtonTest(
             String name, String lastName, String address, String metroStation, String phone,
-            String deliveryDate, String rentalPeriod, String color, String comment) throws InterruptedException {
+            String deliveryDate, String rentalPeriod, String color, String comment) {
 
         MainPage mainPage = new MainPage(webDriver);
         OrderPage orderPage = new OrderPage(webDriver);
 
-        mainPage.open();
-        closeCookieBanner();
-
-        clickWithScroll(By.xpath("//div[contains(@class, 'Home_ThirdPart')]//button[text()='Заказать']"));
+        mainPage.open()
+                .clickBottomOrderButton();
 
         orderPage.fillOrderForm(name, lastName, address, metroStation, phone)
                 .clickNextButton()

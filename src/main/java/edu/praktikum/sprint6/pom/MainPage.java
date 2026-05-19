@@ -3,11 +3,16 @@ package edu.praktikum.sprint6.pom;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class MainPage {
 
     private final String URL = "https://qa-scooter.praktikum-services.ru/";
     private final WebDriver webDriver;
+    private final WebDriverWait wait;
 
     // Для теста OrderStatusTest
     private final By statusButton = By.xpath("//button[text()='Статус заказа']");
@@ -19,28 +24,41 @@ public class MainPage {
     private final By topOrderButton = By.xpath("//button[contains(@class, 'Button_Button') and text()='Заказать']");
     private final By bottomOrderButton = By.xpath("//div[contains(@class, 'Home_ThirdPart')]//button[text()='Заказать']");
 
+    // Для cookie баннера
+    private final By cookieButton = By.xpath("//button[text()='да все привыкли']");
+
     public MainPage(WebDriver webDriver) {
         this.webDriver = webDriver;
+        this.wait = new WebDriverWait(webDriver, Duration.ofSeconds(10));
     }
 
     public MainPage open() {
         webDriver.get(URL);
+        closeCookieBanner();
         return this;
+    }
+
+    private void closeCookieBanner() {
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(cookieButton)).click();
+        } catch (Exception e) {
+            // Баннера нет, продолжаем
+        }
     }
 
     // Методы для теста OrderStatusTest
     public MainPage clickStatusButton() {
-        webDriver.findElement(statusButton).click();
+        wait.until(ExpectedConditions.elementToBeClickable(statusButton)).click();
         return this;
     }
 
     public MainPage enterText(String text) {
-        webDriver.findElement(statusInput).sendKeys(text);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(statusInput)).sendKeys(text);
         return this;
     }
 
     public MainPage clickGoButton() {
-        webDriver.findElement(goButton).click();
+        wait.until(ExpectedConditions.elementToBeClickable(goButton)).click();
         return this;
     }
 
@@ -51,26 +69,24 @@ public class MainPage {
     // Метод для теста AccordionQuestionTest
     public MainPage clickAccordionQuestion(int index) {
         By questionButton = By.xpath(String.format("//div[@id='accordion__heading-%d']", index));
-        webDriver.findElement(questionButton).click();
+        wait.until(ExpectedConditions.elementToBeClickable(questionButton)).click();
         return this;
     }
 
-    public String getAccordionAnswerText(int index) throws InterruptedException {
+    public String getAccordionAnswerText(int index) {
         By answerLocator = By.xpath(String.format("//div[@id='accordion__panel-%d']/p", index));
-        // Простое ожидание вместо WebDriverWait
-        Thread.sleep(500);
-        WebElement answer = webDriver.findElement(answerLocator);
+        WebElement answer = wait.until(ExpectedConditions.visibilityOfElementLocated(answerLocator));
         return answer.getText();
     }
 
     // Методы для теста OrderScooterTest
     public MainPage clickTopOrderButton() {
-        webDriver.findElement(topOrderButton).click();
+        wait.until(ExpectedConditions.elementToBeClickable(topOrderButton)).click();
         return this;
     }
 
     public MainPage clickBottomOrderButton() {
-        webDriver.findElement(bottomOrderButton).click();
+        wait.until(ExpectedConditions.elementToBeClickable(bottomOrderButton)).click();
         return this;
     }
 }

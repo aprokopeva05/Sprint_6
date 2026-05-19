@@ -2,10 +2,9 @@ package edu.praktikum.sprint6;
 
 import edu.praktikum.sprint6.extensions.BrowserExtension;
 import edu.praktikum.sprint6.pom.MainPage;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.openqa.selenium.By;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -14,27 +13,26 @@ public class AccordionQuestionTest {
     @RegisterExtension
     static BrowserExtension browserExtension = new BrowserExtension();
 
-    @Test
-    public void accordionFirstQuestionTest() throws InterruptedException {
-        var webDriver = browserExtension.getWebDriver();
-        MainPage mainPage = new MainPage(webDriver);
+    @ParameterizedTest
+    @CsvSource({
+            "0, Сутки — 400 рублей. Оплата курьеру — наличными или картой.",
+            "1, Пока что у нас так: один заказ — один самокат. Если хотите покататься с друзьями, можете просто сделать несколько заказов — один за другим.",
+            "2, Допустим, вы оформляете заказ на 8 мая. Мы привозим самокат 8 мая в течение дня. Отсчёт времени аренды начинается с момента, когда вы оплатите заказ курьеру. Если мы привезли самокат 8 мая в 20:30, суточная аренда закончится 9 мая в 20:30.",
+            "3, Только начиная с завтрашнего дня. Но скоро станем расторопнее.",
+            "4, Пока что нет! Но если что-то срочное — всегда можно позвонить в поддержку по красивому номеру 1010.",
+            "5, Самокат приезжает к вам с полной зарядкой. Этого хватает на восемь суток — даже если будете кататься без передышек и во сне. Зарядка не понадобится.",
+            "6, Да, пока самокат не привезли. Штрафа не будет, объяснительной записки тоже не попросим. Все же свои.",
+            "7, Да, обязательно. Всем самокатов! И Москве, и Московской области."
+    })
+    public void accordionQuestionsTest(int questionIndex, String expectedText) {
+        MainPage mainPage = new MainPage(browserExtension.getWebDriver());
 
-        mainPage.open();
+        mainPage.open()
+                .clickAccordionQuestion(questionIndex);
 
-        // Закрываем cookie баннер
-        Thread.sleep(500);
-        try {
-            webDriver.findElement(By.xpath("//button[text()='да все привыкли']")).click();
-            Thread.sleep(300);
-        } catch (Exception e) {
-            // Баннера нет, продолжаем
-        }
+        String actualText = mainPage.getAccordionAnswerText(questionIndex);
 
-        mainPage.clickAccordionQuestion(0);
-
-        String expectedText = "Сутки — 400 рублей. Оплата курьеру — наличными или картой.";
-        String actualText = mainPage.getAccordionAnswerText(0);
-
-        assertEquals(expectedText, actualText);
+        assertEquals(expectedText, actualText,
+                "Текст в раскрывшемся списке для вопроса " + (questionIndex + 1) + " не соответствует ожидаемому");
     }
 }

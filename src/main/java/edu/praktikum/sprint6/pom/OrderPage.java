@@ -1,12 +1,16 @@
 package edu.praktikum.sprint6.pom;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
 
 public class OrderPage {
 
     private final WebDriver webDriver;
+    private final WebDriverWait wait;
 
     // Локаторы для первой формы (заказчик)
     private final By nameInput = By.xpath("//input[@placeholder='* Имя']");
@@ -26,66 +30,62 @@ public class OrderPage {
 
     public OrderPage(WebDriver webDriver) {
         this.webDriver = webDriver;
+        this.wait = new WebDriverWait(webDriver, Duration.ofSeconds(10));
     }
 
-    public OrderPage fillOrderForm(String name, String lastName, String address, String metroStation, String phone) throws InterruptedException {
-        webDriver.findElement(nameInput).sendKeys(name);
-        webDriver.findElement(lastNameInput).sendKeys(lastName);
-        webDriver.findElement(addressInput).sendKeys(address);
+    // Метод для получения локатора станции метро по имени
+    private By getMetroOptionLocator(String metroStation) {
+        return By.xpath(String.format("//div[text()='%s']", metroStation));
+    }
 
-        webDriver.findElement(metroStationInput).click();
-        Thread.sleep(500);
-        By metroOption = By.xpath(String.format("//div[text()='%s']", metroStation));
-        webDriver.findElement(metroOption).click();
+    // Метод для получения локатора периода аренды
+    private By getRentalPeriodLocator(String rentalPeriod) {
+        return By.xpath(String.format("//div[contains(@class, 'Dropdown-option') and text()='%s']", rentalPeriod));
+    }
 
-        webDriver.findElement(phoneInput).sendKeys(phone);
+    // Метод для получения локатора цвета самоката
+    private By getColorCheckboxLocator(String color) {
+        return By.xpath(String.format("//input[@id='%s']", color));
+    }
+
+    public OrderPage fillOrderForm(String name, String lastName, String address, String metroStation, String phone) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(nameInput)).sendKeys(name);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(lastNameInput)).sendKeys(lastName);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(addressInput)).sendKeys(address);
+
+        wait.until(ExpectedConditions.elementToBeClickable(metroStationInput)).click();
+        wait.until(ExpectedConditions.elementToBeClickable(getMetroOptionLocator(metroStation))).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(phoneInput)).sendKeys(phone);
         return this;
     }
 
     public OrderPage clickNextButton() {
-        webDriver.findElement(nextButton).click();
+        wait.until(ExpectedConditions.elementToBeClickable(nextButton)).click();
         return this;
     }
 
-    public OrderPage fillRentalForm(String deliveryDate, String rentalPeriod, String color, String comment) throws InterruptedException {
-        // Заполнение даты
-        webDriver.findElement(deliveryDateInput).sendKeys(deliveryDate);
-        Thread.sleep(500);
+    public OrderPage fillRentalForm(String deliveryDate, String rentalPeriod, String color, String comment) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(deliveryDateInput)).sendKeys(deliveryDate);
+        webDriver.findElement(deliveryDateInput).sendKeys(Keys.ENTER);
 
-        // Нажать Enter для закрытия календаря
-        webDriver.findElement(deliveryDateInput).sendKeys(org.openqa.selenium.Keys.ENTER);
-        Thread.sleep(500);
-
-        // Выбор периода аренды
-        webDriver.findElement(rentalPeriodDropdown).click();
-        Thread.sleep(500);
-
-        By periodOption = By.xpath(String.format("//div[contains(@class, 'Dropdown-option') and text()='%s']", rentalPeriod));
-        webDriver.findElement(periodOption).click();
-        Thread.sleep(500);
-
-        // Выбор цвета
-        By colorCheckbox = By.xpath(String.format("//input[@id='%s']", color));
-        webDriver.findElement(colorCheckbox).click();
-        Thread.sleep(500);
-
-        webDriver.findElement(commentInput).sendKeys(comment);
+        wait.until(ExpectedConditions.elementToBeClickable(rentalPeriodDropdown)).click();
+        wait.until(ExpectedConditions.elementToBeClickable(getRentalPeriodLocator(rentalPeriod))).click();
+        wait.until(ExpectedConditions.elementToBeClickable(getColorCheckboxLocator(color))).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(commentInput)).sendKeys(comment);
         return this;
     }
 
-    public OrderPage clickOrderButton() throws InterruptedException {
-        webDriver.findElement(orderButton).click();
-        Thread.sleep(500);
+    public OrderPage clickOrderButton() {
+        wait.until(ExpectedConditions.elementToBeClickable(orderButton)).click();
         return this;
     }
 
     public OrderPage clickConfirmButton() {
-        webDriver.findElement(confirmButton).click();
+        wait.until(ExpectedConditions.elementToBeClickable(confirmButton)).click();
         return this;
     }
 
-    public boolean isOrderSuccessMessageDisplayed() throws InterruptedException {
-        Thread.sleep(1000);
-        return webDriver.findElement(successMessage).isDisplayed();
+    public boolean isOrderSuccessMessageDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(successMessage)).isDisplayed();
     }
 }
